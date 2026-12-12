@@ -1,103 +1,65 @@
-import Image from "next/image";
+import Image from "next/image"
+import { NeuralLoader } from "@/components/chrome/neural-loader"
+import { TopChrome } from "@/components/chrome/top-chrome"
+import { ChapterIndex } from "@/components/chrome/chapter-index"
+import { ForestAmbience } from "@/components/chrome/forest-ambience"
+import { SectionMusic } from "@/components/chrome/section-music"
+import { IntroChapter } from "@/components/chapters/intro-chapter"
+import { ForewordChapter } from "@/components/chapters/foreword-chapter"
+import { SightChapter } from "@/components/chapters/sight-chapter"
+import { MotionChapter } from "@/components/chapters/motion-chapter"
+import { TouchChapter } from "@/components/chapters/touch-chapter"
+import { VoiceChapter } from "@/components/chapters/voice-chapter"
+import { MemoryChapter } from "@/components/chapters/memory-chapter"
+import { SixthSenseChapter } from "@/components/chapters/sixth-sense-chapter"
+import { WritingChapter } from "@/components/chapters/writing-chapter"
+import { FlockTransition } from "@/components/fx/flock-transition"
+import { NextChapter } from "@/components/chapters/next-chapter"
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <>
+      <NeuralLoader />
+      <TopChrome />
+      <ChapterIndex />
+      <ForestAmbience endSectionId="foreword" />
+      <SectionMusic src="/audio/sunflower.mp3" startSectionId="voice" />
+      <main>
+        {/* Continuous misty rainforest backdrop spanning Section 1 (#intro), Section 2 (#foreword) & Section 3 (#sight) */}
+        <div className="relative bg-[#0b0706]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none sticky top-0 h-[100svh] w-full -mb-[100svh] overflow-hidden z-0"
           >
             <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+              src="/images/forest-bg.jpg"
+              alt="Misty tropical rainforest canopy"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-center scale-[1.04]"
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(ellipse 68% 58% at 50% 42%, rgba(11,7,6,0.24) 0%, rgba(11,7,6,0.7) 100%)",
+              }}
+            />
+          </div>
+          <IntroChapter />
+          <ForewordChapter />
+          <SightChapter />
         </div>
+        <MotionChapter />
+        <TouchChapter />
+        <VoiceChapter />
+        <MemoryChapter />
+        <SixthSenseChapter />
+        <WritingChapter />
+        <FlockTransition />
+        <NextChapter />
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
-  );
+    </>
+  )
 }

@@ -48,7 +48,7 @@ export const ui = {
 /** Chapter index — id is the DOM anchor. */
 export const chapters: { id: string; num: string; title: L; tone: "dark" | "light" }[] = [
   { id: "foreword", num: "00", title: { en: "Foreword", id: "Pengantar" }, tone: "dark" },
-  { id: "sight", num: "01", title: { en: "Sight", id: "Penglihatan" }, tone: "light" },
+  { id: "sight", num: "01", title: { en: "Sight", id: "Penglihatan" }, tone: "dark" },
   { id: "motion", num: "02", title: { en: "Motion", id: "Gerak" }, tone: "dark" },
   { id: "touch", num: "03", title: { en: "Touch", id: "Sentuhan" }, tone: "light" },
   { id: "voice", num: "04", title: { en: "Voice", id: "Suara" }, tone: "dark" },
@@ -225,7 +225,7 @@ export const projects: Project[] = [
     technologies: ["React", "Redux", "Tailwind CSS"],
     github: "https://github.com/edutiv/frontend-web",
     demo: "https://edutiv-web.vercel.app/",
-    cover: "/images/cover-edutiv.webp",
+    cover: "/images/cover-edutiv.jpg",
   },
   {
     slug: "ai-commerce",
@@ -238,7 +238,7 @@ export const projects: Project[] = [
     },
     technologies: ["Next.js", "Strapi", "OpenAI", "PostgreSQL", "Vercel AI SDK"],
     github: "https://github.com/pryy17/AI-commerce",
-    cover: "/images/cover-aicommerce.webp",
+    cover: "/images/cover-aicommerce.jpg",
   },
   {
     slug: "foodys",
@@ -252,7 +252,7 @@ export const projects: Project[] = [
     technologies: ["React", "GraphQL", "Redux Toolkit"],
     github: "https://github.com/pryy17/React_mini-project",
     demo: "https://react-mini-project-p9oc.vercel.app/",
-    cover: "/images/cover-foodys.webp",
+    cover: "/images/cover-foodys.jpg",
   },
   {
     slug: "spbe",
@@ -265,7 +265,7 @@ export const projects: Project[] = [
     },
     technologies: ["React", "TypeScript", "Strapi"],
     demo: "https://panduan-spbe.vercel.app/",
-    cover: "/images/cover-spbe.webp",
+    cover: "/images/cover-spbe.jpg",
   },
   {
     slug: "movies",
@@ -279,7 +279,7 @@ export const projects: Project[] = [
     technologies: ["React", "TypeScript", "REST API"],
     github: "https://github.com/pryy17/movies-elemes",
     demo: "https://movies-elemes.vercel.app/",
-    cover: "/images/cover-movies.webp",
+    cover: "/images/cover-movies.jpg",
   },
   {
     slug: "umkm",
@@ -291,7 +291,7 @@ export const projects: Project[] = [
       id: "Web SaaS yang membantu UMKM Indonesia go-online dengan etalase dan alat manajemen sederhana.",
     },
     technologies: ["Next.js", "Tailwind CSS", "Node.js"],
-    cover: "/images/cover-umkm.webp",
+    cover: "/images/cover-umkm.jpg",
   },
 ]
 
@@ -332,20 +332,108 @@ export const memory = {
   },
 }
 
+export interface ScriptedDmMessage {
+  id: string
+  sender: "client" | "priandy"
+  time: string
+  text: L
+  /** Optional rich mini scope card attached inside a reply bubble */
+  card?: {
+    eyebrow: L
+    title: L
+    meta: L
+    tags: string[]
+  }
+}
+
 export const sixth = {
   kicker: { en: "Chapter 06 · The Sixth Sense", id: "Bab 06 · Indra Keenam" },
   headline: { en: "An interface that speaks only when it matters", id: "Antarmuka yang bicara hanya saat perlu" },
   body: {
-    en: "Meet my AI twin. It runs entirely in your browser — no servers, no tracking — and answers from the facts in this report.",
-    id: "Kenalan dengan AI twin saya. Ia berjalan sepenuhnya di browser Anda — tanpa server, tanpa pelacakan — dan menjawab dari fakta di laporan ini.",
+    en: "Scroll through a real client direct message from first hello to launch scope — then take over the keyboard and ask my local AI twin anything.",
+    id: "Gulir untuk menyimak direct message klien dari sapaan pertama hingga rencana peluncuran — lalu ambil alih keyboard dan tanya bebas ke AI twin lokal saya.",
   },
-  placeholder: { en: "Ask about experience, projects, skills…", id: "Tanya soal pengalaman, proyek, skill…" },
+  placeholder: { en: "Ask about websites, timeline, stack…", id: "Tanya soal website, estimasi, stack…" },
+  lockedHint: {
+    en: "Scroll to watch the conversation unfold…",
+    id: "Gulir untuk melihat balasan berjalan…",
+  },
+  skipToChat: {
+    en: "Skip to free chat",
+    id: "Langsung tanya bebas",
+  },
+  unlockedBanner: {
+    en: "Your turn — ask anything below",
+    id: "Giliranmu — tanya apa saja di bawah",
+  },
   suggestions: [
-    { en: "What do you do?", id: "Apa pekerjaanmu?" },
-    { en: "Banking experience?", id: "Pengalaman di perbankan?" },
-    { en: "Show me projects", id: "Tunjukkan proyekmu" },
-    { en: "How can I contact you?", id: "Bagaimana menghubungimu?" },
+    { en: "Website cost & budget?", id: "Estimasi biaya website?" },
+    { en: "How long does a build take?", id: "Berapa lama pengerjaan?" },
+    { en: "What stack do you use?", id: "Stack apa yang dipakai?" },
+    { en: "How do we start?", id: "Bagaimana cara mulai?" },
   ],
+  script: [
+    {
+      id: "dm-1",
+      sender: "client",
+      time: "09:41",
+      text: {
+        en: "Hi Priandy! I want to build a website for our brand — something modern, super fast, and nothing like a generic template.",
+        id: "Halo Priandy! Aku mau bikin website buat brand kami — pengen yang modern, ngebut, dan beda jauh dari template biasa.",
+      },
+    },
+    {
+      id: "dm-2",
+      sender: "priandy",
+      time: "09:41",
+      text: {
+        en: "Hey! Love that direction. What kind of site are we picturing — a flagship landing page, company profile, or a custom web app?",
+        id: "Halo! Menarik banget arahnya. Website seperti apa yang dibayangkan — landing page utama, company profile, atau web app custom?",
+      },
+    },
+    {
+      id: "dm-3",
+      sender: "client",
+      time: "09:42",
+      text: {
+        en: "A flagship landing page with interactive product showcase. It has to feel effortless on mobile too, with crisp scroll animations.",
+        id: "Landing page utama plus showcase produk interaktif. Wajib kerasa mulus di HP juga, dengan animasi scroll yang rapi.",
+      },
+    },
+    {
+      id: "dm-4",
+      sender: "priandy",
+      time: "09:42",
+      text: {
+        en: "Right in my wheelhouse. I design and engineer custom Next.js builds with tailored motion, responsive ergonomics, and sub-second loads.",
+        id: "Pas banget di bidangku. Aku desain & bangun custom pakai Next.js dengan animasi khusus, ergonomis di mobile, dan loading di bawah 1 detik.",
+      },
+      card: {
+        eyebrow: { en: "PROPOSED SCOPE", id: "RENCANA SCOPE" },
+        title: { en: "Bespoke Web Design & Build", id: "Desain & Pembuatan Web Custom" },
+        meta: { en: "Est. 2–4 weeks · 95+ Lighthouse", id: "Est. 2–4 minggu · Lighthouse 95+" },
+        tags: ["Next.js", "TypeScript", "Motion", "SEO"],
+      },
+    },
+    {
+      id: "dm-5",
+      sender: "client",
+      time: "09:43",
+      text: {
+        en: "That fits what we need! How does the workflow go, and can I ask a few more details first?",
+        id: "Cocok banget sama kebutuhan kami! Alur kerjanya gimana ya, dan boleh tanya beberapa detail dulu?",
+      },
+    },
+    {
+      id: "dm-6",
+      sender: "priandy",
+      time: "09:43",
+      text: {
+        en: "Simple: Discovery → Interactive Prototype → Build & Launch. The thread is now yours — ask me anything about your website, budget, timeline, or my experience!",
+        id: "Simpel: Discovery → Prototype Interaktif → Build & Launch. Sekarang giliranmu — silakan tanya bebas soal website, budget, estimasi waktu, atau pengalamanku!",
+      },
+    },
+  ] as ScriptedDmMessage[],
 }
 
 export const services = [

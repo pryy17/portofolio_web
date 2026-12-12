@@ -17,7 +17,7 @@ export const posts: Post[] = [
     slug: "monolith-to-micro-frontends",
     date: "2025-06-12",
     minutes: 6,
-    cover: "/images/blog-microfrontend.webp",
+    cover: "/images/blog-microfrontend.jpg",
     tags: ["Architecture", "Module Federation", "Banking"],
     title: {
       en: "From monolith to micro-frontends without breaking a bank",
@@ -54,7 +54,7 @@ export const posts: Post[] = [
     slug: "animated-and-fast",
     date: "2025-11-03",
     minutes: 5,
-    cover: "/images/blog-performance.webp",
+    cover: "/images/blog-performance.jpg",
     tags: ["Performance", "GSAP", "Next.js"],
     title: {
       en: "Fully animated and still fast: a budget for scroll stories",
@@ -91,7 +91,7 @@ export const posts: Post[] = [
     slug: "authored-not-generated",
     date: "2026-09-20",
     minutes: 4,
-    cover: "/images/blog-ai-craft.webp",
+    cover: "/images/blog-ai-craft.jpg",
     tags: ["AI", "Craft", "Design"],
     title: {
       en: "Authored, not generated: building with AI in 2027",
