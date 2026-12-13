@@ -53,11 +53,12 @@ export default function HomePage() {
         </div>
         <MotionChapter />
         <TouchChapter />
+        <FlockTransition targetSectionId="voice" hiddenTone="light" />
         <VoiceChapter />
         <MemoryChapter />
         <SixthSenseChapter />
         <WritingChapter />
-        <FlockTransition />
+        <FlockTransition targetSectionId="next" hiddenTone="light" />
         <NextChapter />
       </main>
     </>

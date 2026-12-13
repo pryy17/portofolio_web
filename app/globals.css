@@ -69,12 +69,15 @@ body {
   opacity: 0;
   transition: opacity 0.18s ease;
 }
+
 html.zc-on .zc-wrap {
   opacity: 1;
 }
+
 html.zc-on.zc-hide .zc-wrap {
   opacity: 0;
 }
+
 .zc-ring {
   position: absolute;
   top: 0;
@@ -84,30 +87,29 @@ html.zc-on.zc-hide .zc-wrap {
   margin: -9px 0 0 -9px;
   background: #ffffff;
   will-change: transform;
-  clip-path: polygon(
-    0% 0%, 12.5% 6.2%, 25% 12.5%, 37.5% 18.8%, 50% 25%, 62.5% 31.2%,
-    75% 37.5%, 87.5% 43.8%, 100% 50%, 87.5% 56.2%, 75% 62.5%, 62.5% 68.8%,
-    50% 75%, 37.5% 81.2%, 25% 87.5%, 12.5% 93.8%, 0% 100%, 0% 87.5%,
-    0% 75%, 0% 62.5%, 0% 50%, 0% 37.5%, 0% 25%, 0% 12.5%
-  );
+  clip-path: polygon(0% 0%, 12.5% 6.2%, 25% 12.5%, 37.5% 18.8%, 50% 25%, 62.5% 31.2%,
+      75% 37.5%, 87.5% 43.8%, 100% 50%, 87.5% 56.2%, 75% 62.5%, 62.5% 68.8%,
+      50% 75%, 37.5% 81.2%, 25% 87.5%, 12.5% 93.8%, 0% 100%, 0% 87.5%,
+      0% 75%, 0% 62.5%, 0% 50%, 0% 37.5%, 0% 25%, 0% 12.5%);
   transition:
     width 300ms cubic-bezier(0.34, 1.56, 0.64, 1),
     height 300ms cubic-bezier(0.34, 1.56, 0.64, 1),
     margin 300ms cubic-bezier(0.34, 1.56, 0.64, 1),
     clip-path 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 .zc-ring.is-over {
   width: 44px;
   height: 44px;
   margin: -22px 0 0 -22px;
-  clip-path: polygon(
-    14.6% 14.6%, 25% 6.7%, 37.1% 1.7%, 50% 0%, 62.9% 1.7%, 75% 6.7%,
-    85.4% 14.6%, 93.3% 25%, 98.3% 37.1%, 100% 50%, 98.3% 62.9%, 93.3% 75%,
-    85.4% 85.4%, 75% 93.3%, 62.9% 98.3%, 50% 100%, 37.1% 98.3%, 25% 93.3%,
-    14.6% 85.4%, 6.7% 75%, 1.7% 62.9%, 0% 50%, 1.7% 37.1%, 6.7% 25%
-  );
+  clip-path: polygon(14.6% 14.6%, 25% 6.7%, 37.1% 1.7%, 50% 0%, 62.9% 1.7%, 75% 6.7%,
+      85.4% 14.6%, 93.3% 25%, 98.3% 37.1%, 100% 50%, 98.3% 62.9%, 93.3% 75%,
+      85.4% 85.4%, 75% 93.3%, 62.9% 98.3%, 50% 100%, 37.1% 98.3%, 25% 93.3%,
+      14.6% 85.4%, 6.7% 75%, 1.7% 62.9%, 0% 50%, 1.7% 37.1%, 6.7% 25%);
 }
+
 @media (hover: hover) and (pointer: fine) {
+
   html.zc-on,
   html.zc-on * {
     cursor: none !important;
@@ -123,12 +125,14 @@ html.zc-on.zc-hide .zc-wrap {
   line-height: 1.25em;
   vertical-align: middle;
 }
-.roll-wrap > span {
+
+.roll-wrap>span {
   display: block;
   transition: transform 0.5s cubic-bezier(0.65, 0, 0.15, 1);
 }
-.roll-trigger:hover .roll-wrap > span,
-.roll-trigger:focus-visible .roll-wrap > span {
+
+.roll-trigger:hover .roll-wrap>span,
+.roll-trigger:focus-visible .roll-wrap>span {
   transform: translateY(-100%);
 }
 
@@ -137,10 +141,12 @@ html.zc-on.zc-hide .zc-wrap {
   from {
     height: 3px;
   }
+
   to {
     height: 14px;
   }
 }
+
 .eq-bar {
   width: 2px;
   height: 3px;
@@ -148,14 +154,17 @@ html.zc-on.zc-hide .zc-wrap {
   background: currentColor;
   animation: eq-bar 0.9s ease-in-out infinite alternate;
 }
+
 .eq-bar:nth-child(2) {
   animation-delay: -0.35s;
   animation-duration: 0.75s;
 }
+
 .eq-bar:nth-child(3) {
   animation-delay: -0.65s;
   animation-duration: 1.05s;
 }
+
 .eq-bar:nth-child(4) {
   animation-delay: -0.2s;
   animation-duration: 0.85s;
@@ -167,14 +176,17 @@ html.zc-on.zc-hide .zc-wrap {
     transform: translateY(-100%);
     opacity: 0;
   }
+
   30% {
     opacity: 1;
   }
+
   100% {
     transform: translateY(220%);
     opacity: 0;
   }
 }
+
 .scroll-comet {
   animation: comet-drop 1.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
@@ -184,15 +196,18 @@ html.zc-on.zc-hide .zc-wrap {
   from {
     transform: translateX(0);
   }
+
   to {
     transform: translateX(-50%);
   }
 }
+
 .marquee-track {
   display: flex;
   width: max-content;
   animation: marquee 32s linear infinite;
 }
+
 .marquee-track:hover {
   animation-play-state: paused;
 }
@@ -207,15 +222,18 @@ html.zc-on.zc-hide .zc-wrap {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px rgba(0, 0, 0, 0.24);
   transition: background 0.3s, color 0.3s, border-color 0.3s, transform 0.25s;
 }
+
 .glass-pill:hover {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.1));
 }
+
 html[data-tone="light"] .glass-pill {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.45));
   border-color: rgba(20, 16, 13, 0.15);
   color: #14100d;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 24px rgba(20, 16, 13, 0.08);
 }
+
 html[data-tone="light"] .glass-pill:hover {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.65));
 }
@@ -224,57 +242,80 @@ html[data-tone="light"] .glass-pill:hover {
   color: #f5f0e8;
   transition: color 0.35s ease;
 }
+
 html[data-tone="light"] .tone-ink {
   color: #14100d;
 }
 
 /* Organic forest leaf breeze (anchored at stem/edge so leaf tips visibly sway) */
 @keyframes leaf-sway {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: rotate(-1.5deg) translate3d(0, 0, 0) skewX(0deg);
   }
+
   32% {
     transform: rotate(5.2deg) translate3d(10px, -6px, 0) skewX(1.4deg);
   }
+
   66% {
     transform: rotate(1.8deg) translate3d(4px, 3px, 0) skewX(-0.8deg);
   }
 }
+
 @keyframes leaf-sway-alt {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: rotate(1.5deg) translate3d(0, 0, 0) skewX(0deg);
   }
+
   35% {
     transform: rotate(-5.2deg) translate3d(-10px, -6px, 0) skewX(-1.4deg);
   }
+
   68% {
     transform: rotate(-1.6deg) translate3d(-4px, 3px, 0) skewX(0.8deg);
   }
 }
+
 .leaf-sway {
   transform-origin: bottom left;
   animation: leaf-sway 4.4s ease-in-out infinite;
   will-change: transform;
 }
+
 .leaf-sway-alt {
   transform-origin: bottom right;
   animation: leaf-sway-alt 4.9s ease-in-out infinite;
   will-change: transform;
 }
+
 .leaf-sway-slow {
   transform-origin: left center;
   animation: leaf-sway 5.6s ease-in-out infinite;
   will-change: transform;
 }
+
 .leaf-sway-slow-alt {
   transform-origin: right center;
   animation: leaf-sway-alt 6.1s ease-in-out infinite;
   will-change: transform;
 }
+
 @keyframes bird-glide {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(6px, -9px, 0) rotate(-2deg); }
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  50% {
+    transform: translate3d(6px, -9px, 0) rotate(-2deg);
+  }
 }
+
 .bird-glide {
   animation: bird-glide 5.2s ease-in-out infinite;
 }
@@ -285,31 +326,40 @@ html[data-tone="light"] .tone-ink {
     opacity: 0;
     transform: translate3d(0, 14px, 0) scale(0.94);
   }
+
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }
 }
+
 .dm-bubble-in {
   animation: dm-bubble-in 0.42s cubic-bezier(0.22, 1.22, 0.36, 1) both;
 }
 
 @keyframes dm-typing-dot {
-  0%, 60%, 100% {
+
+  0%,
+  60%,
+  100% {
     transform: translateY(0);
     opacity: 0.38;
   }
+
   30% {
     transform: translateY(-3.5px);
     opacity: 1;
   }
 }
+
 .dm-typing-dot {
   animation: dm-typing-dot 1.15s ease-in-out infinite;
 }
+
 .dm-typing-dot:nth-child(2) {
   animation-delay: 0.16s;
 }
+
 .dm-typing-dot:nth-child(3) {
   animation-delay: 0.32s;
 }
@@ -318,15 +368,21 @@ html[data-tone="light"] .tone-ink {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
-/* Hide target section seamlessly behind light parchment until walet flock eclipse reveals it */
-[data-flock-hidden="true"] {
+/* Hide target section seamlessly until walet flock eclipse reveals it */
+[data-flock-hidden="light"] {
   background-color: var(--bg-light) !important;
 }
-[data-flock-hidden="true"] > * {
+
+[data-flock-hidden="dark"] {
+  background-color: var(--bg-dark) !important;
+}
+
+[data-flock-hidden]>* {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
@@ -334,10 +390,12 @@ html[data-tone="light"] .tone-ink {
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
+
   .zc-ring,
-  .roll-wrap > span {
+  .roll-wrap>span {
     transition: none !important;
   }
+
   .eq-bar,
   .scroll-comet,
   .marquee-track,

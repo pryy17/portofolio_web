@@ -7,6 +7,7 @@ type Listener = (on: boolean) => void
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
+let gearNoiseBuf: AudioBuffer | null = null
 let on = false
 const listeners = new Set<Listener>()
 
@@ -20,6 +21,18 @@ function ensure() {
   }
   if (ctx.state === "suspended") void ctx.resume()
   return ctx
+}
+
+function ensureGearNoise(c: AudioContext) {
+  if (gearNoiseBuf && gearNoiseBuf.sampleRate === c.sampleRate) return gearNoiseBuf
+  const len = Math.floor(c.sampleRate * 0.05)
+  const buf = c.createBuffer(1, len, c.sampleRate)
+  const d = buf.getChannelData(0)
+  for (let i = 0; i < len; i++) {
+    d[i] = Math.random() * 2 - 1
+  }
+  gearNoiseBuf = buf
+  return buf
 }
 
 export const sound = {
@@ -95,5 +108,74 @@ export const sound = {
     o.connect(g).connect(master!)
     o.start(t)
     o.stop(t + 0.06)
+  },
+  /**
+   * Mechanical plastic gear / ratchet tooth click (like a rotary dial or tool wheel).
+   * Combines a crisp resonant-filtered noise snap with a short hollow ABS body clack.
+   */
+  gearClick(opts?: { velocity?: number; direction?: 1 | -1; detent?: boolean }) {
+    if (!on) return
+    const c = ensure()
+    if (c.state !== "running") return
+    const t = c.currentTime
+
+    const vel = Math.max(0, Math.min(1, opts?.velocity ?? 0.5))
+    const dir = opts?.direction ?? 1
+    const detent = opts?.detent ?? false
+    const jitter = 0.94 + Math.random() * 0.12
+    const dirShift = dir > 0 ? 1.03 : 0.96
+
+    // Dedicated output stage so short bandpass transients cut clearly through ambience/music
+    const out = c.createGain()
+    out.gain.value = 2.4
+    out.connect(master!)
+
+    // Layer 1: Plastic tooth snap (punchy resonant bandpass noise impulse)
+    const src = c.createBufferSource()
+    src.buffer = ensureGearNoise(c)
+
+    const hp = c.createBiquadFilter()
+    hp.type = "highpass"
+    hp.frequency.value = 950
+
+    const snapBp = c.createBiquadFilter()
+    snapBp.type = "bandpass"
+    snapBp.Q.value = detent ? 2.4 : 2.9
+    snapBp.frequency.value = (detent ? 2450 : 2950 + vel * 550) * jitter * dirShift
+
+    const snapGain = c.createGain()
+    const snapPeak = detent ? 1.15 : 0.72 + vel * 0.38
+    const snapDur = detent ? 0.03 : 0.022
+    snapGain.gain.setValueAtTime(0.0001, t)
+    snapGain.gain.linearRampToValueAtTime(snapPeak, t + 0.0008)
+    snapGain.gain.exponentialRampToValueAtTime(0.0001, t + snapDur)
+
+    src.connect(hp).connect(snapBp).connect(snapGain).connect(out)
+    const offset = Math.random() * 0.012
+    src.start(t, offset, snapDur + 0.006)
+
+    // Layer 2: Hollow ABS/nylon plastic body "clack" (fast downward pitch transient)
+    const osc = c.createOscillator()
+    osc.type = "triangle"
+    const startFreq = (detent ? 940 : 1180 + vel * 220) * jitter * dirShift
+    const endFreq = (detent ? 240 : 350) * jitter
+    const bodyDur = detent ? 0.032 : 0.022
+    osc.frequency.setValueAtTime(startFreq, t)
+    osc.frequency.exponentialRampToValueAtTime(endFreq, t + bodyDur)
+
+    const bodyBp = c.createBiquadFilter()
+    bodyBp.type = "bandpass"
+    bodyBp.Q.value = 1.4
+    bodyBp.frequency.value = (detent ? 1150 : 1480) * jitter
+
+    const bodyGain = c.createGain()
+    const bodyPeak = detent ? 0.92 : 0.58 + vel * 0.3
+    bodyGain.gain.setValueAtTime(0.0001, t)
+    bodyGain.gain.linearRampToValueAtTime(bodyPeak, t + 0.001)
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, t + bodyDur)
+
+    osc.connect(bodyBp).connect(bodyGain).connect(out)
+    osc.start(t)
+    osc.stop(t + bodyDur + 0.008)
   },
 }

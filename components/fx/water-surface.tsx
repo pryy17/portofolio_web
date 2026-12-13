@@ -28,7 +28,8 @@ const FRAGMENT_SHADER = `
   varying vec2 vUv;
   uniform sampler2D uWater;
   uniform vec2 uTexel;
-  uniform vec2 uResolution;
+  uniform vec2 uCssSize;
+  uniform vec2 uSimScale;
   uniform float uTime;
 
   // Smooth value noise for organic stone bed & water micro-capillary drift
@@ -100,7 +101,7 @@ const FRAGMENT_SHADER = `
   }
 
   // Sample submerged sunlit bright ocean blue water depth & seabed shimmer
-  vec3 samplePoolBed(vec2 p, vec2 uv) {
+  vec3 samplePoolBed(vec2 p) {
     float n1 = fbm(p * 1.35);
     float n2 = fbm(p * 3.4 + vec2(4.2, -3.1));
     float vein = smoothstep(0.40, 0.62, fbm(p * vec2(1.1, 2.0) + n1 * 0.8));
@@ -110,11 +111,11 @@ const FRAGMENT_SHADER = `
     vec3 vividOceanBlue  = vec3(0.06, 0.62, 0.91);  // radiant bright ocean cerulean
     vec3 deepAzure       = vec3(0.02, 0.42, 0.78);  // clear marine blue depth
 
-    // Gentle sunlit ocean gradient (brighter & more luminous toward upper-center sun)
-    vec2 sunCenter = (uv - vec2(0.46, 0.62)) * vec2(1.1, 1.25);
-    float sunGlow = clamp(1.0 - dot(sunCenter, sunCenter) * 0.72, 0.0, 1.0);
+    // Gentle sunlit ocean gradient in isotropic world space (cropped cleanly on mobile, never squished)
+    vec2 sunCenter = (p - vec2(-0.12, 0.24)) * vec2(0.48, 0.52);
+    float sunGlow = clamp(1.0 - dot(sunCenter, sunCenter) * 0.58, 0.0, 1.0);
 
-    vec3 base = mix(deepAzure, vividOceanBlue, 0.45 + sunGlow * 0.48);
+    vec3 base = mix(deepAzure, vividOceanBlue, 0.48 + sunGlow * 0.46);
     base = mix(base, brightTurquoise, (n1 * 0.42 + vein * 0.28) * (0.55 + sunGlow * 0.45));
     base += (n2 - 0.5) * 0.032;
 
@@ -122,10 +123,12 @@ const FRAGMENT_SHADER = `
   }
 
   void main() {
-    // Flip Y so UV (0,0) aligns with top-left screen coordinates in our simulation buffer
-    vec2 simUv = vec2(vUv.x, 1.0 - vUv.y);
-    float aspect = uResolution.x / max(1.0, uResolution.y);
-    vec2 p = vec2((vUv.x - 0.5) * aspect, vUv.y - 0.5) * 2.2;
+    // Flip Y and apply exact cover-crop UV scale so simulation cells stay strictly 1:1 square
+    vec2 simUv = (vec2(vUv.x, 1.0 - vUv.y) - 0.5) * uSimScale + 0.5;
+    // Anchor world scale to a desktop-like reference height so narrow mobile screens
+    // crop cleanly into the water surface instead of squishing or zooming it.
+    float refPx = clamp(min(uCssSize.x, uCssSize.y), 760.0, 1020.0);
+    vec2 p = ((vUv - 0.5) * uCssSize) / refPx * 2.2;
 
     // 5-tap smooth sample of the live 2D wave simulation for silk-smooth normals
     vec4 c0 = texture2D(uWater, simUv);
@@ -154,9 +157,9 @@ const FRAGMENT_SHADER = `
     vec2 pG = p + refractBase * 1.00;
     vec2 pB = p + refractBase * 0.87;
 
-    float bedR = samplePoolBed(pR, vUv + refractBase * 0.44).r;
-    float bedG = samplePoolBed(pG, vUv + refractBase * 0.39).g;
-    float bedB = samplePoolBed(pB, vUv + refractBase * 0.34).b;
+    float bedR = samplePoolBed(pR).r;
+    float bedG = samplePoolBed(pG).g;
+    float bedB = samplePoolBed(pB).b;
     vec3 bedColor = vec3(bedR, bedG, bedB);
 
     // Dual-layer sunlight caustics: ambient drifting caustic net + dynamic ripple lensing
@@ -217,8 +220,9 @@ const FRAGMENT_SHADER = `
 
     // Gentle oceanic depth vignette at top/bottom borders for clean section framing
     vec3 deepFrame = vec3(0.02, 0.34, 0.66);
-    float edgeFadeTop = smoothstep(0.0, 0.08, vUv.y);
-    float edgeFadeBot = smoothstep(1.0, 0.92, vUv.y);
+    float edgeBand = min(0.08, 72.0 / max(1.0, uCssSize.y));
+    float edgeFadeTop = smoothstep(0.0, edgeBand, vUv.y);
+    float edgeFadeBot = smoothstep(1.0, 1.0 - edgeBand, vUv.y);
     float edgeMask = edgeFadeTop * edgeFadeBot;
     col = mix(deepFrame, col, mix(0.82, 1.0, edgeMask));
 
@@ -291,7 +295,8 @@ export function WaterSurface({ targetRef, className = "" }: WaterSurfaceProps) {
     let glTexture: WebGLTexture | null = null
     let uWaterLoc: WebGLUniformLocation | null = null
     let uTexelLoc: WebGLUniformLocation | null = null
-    let uResolutionLoc: WebGLUniformLocation | null = null
+    let uCssSizeLoc: WebGLUniformLocation | null = null
+    let uSimScaleLoc: WebGLUniformLocation | null = null
     let uTimeLoc: WebGLUniformLocation | null = null
     let ctx2d: CanvasRenderingContext2D | null = null
     let imgData2d: ImageData | null = null
@@ -321,7 +326,8 @@ export function WaterSurface({ targetRef, className = "" }: WaterSurfaceProps) {
 
         uWaterLoc = gl.getUniformLocation(glProgram, "uWater")
         uTexelLoc = gl.getUniformLocation(glProgram, "uTexel")
-        uResolutionLoc = gl.getUniformLocation(glProgram, "uResolution")
+        uCssSizeLoc = gl.getUniformLocation(glProgram, "uCssSize")
+        uSimScaleLoc = gl.getUniformLocation(glProgram, "uSimScale")
         uTimeLoc = gl.getUniformLocation(glProgram, "uTime")
         gl.uniform1i(uWaterLoc, 0)
       }
@@ -344,6 +350,8 @@ export function WaterSurface({ targetRef, className = "" }: WaterSurfaceProps) {
 
     let viewW = 1
     let viewH = 1
+    let simScaleX = 1
+    let simScaleY = 1
     let visible = false
     let paused = document.hidden
     let raf = 0
@@ -363,10 +371,34 @@ export function WaterSurface({ targetRef, className = "" }: WaterSurfaceProps) {
     }
 
     const allocateGrid = (wPx: number, hPx: number) => {
-      const aspect = Math.max(0.45, Math.min(2.6, wPx / Math.max(1, hPx)))
-      const maxDim = lite ? 148 : 236
-      const nextW = aspect >= 1 ? maxDim : Math.max(88, Math.round(maxDim * aspect))
-      const nextH = aspect >= 1 ? Math.max(88, Math.round(maxDim / aspect)) : maxDim
+      const safeW = Math.max(1, wPx)
+      const safeH = Math.max(1, hPx)
+
+      // Match the true container aspect ratio with consistent CSS-pixel cell density
+      // so mobile portrait screens crop cleanly instead of squishing ripples vertically.
+      const targetCellPx = lite ? 8.0 : 6.2
+      const maxCells = lite ? 18000 : 38000
+      const maxAxis = lite ? 240 : 320
+
+      let cellPx = targetCellPx
+      const minCellForBudget = Math.sqrt((safeW * safeH) / maxCells)
+      if (cellPx < minCellForBudget) cellPx = minCellForBudget
+      const minCellForAxis = Math.max(safeW, safeH) / maxAxis
+      if (cellPx < minCellForAxis) cellPx = minCellForAxis
+
+      const nextW = Math.max(24, Math.round(safeW / cellPx))
+      const nextH = Math.max(24, Math.round(safeH / cellPx))
+
+      // Exact cover-crop UV scale to absorb any sub-cell rounding difference
+      const viewAspect = safeW / safeH
+      const simAspect = nextW / nextH
+      if (viewAspect < simAspect) {
+        simScaleX = viewAspect / simAspect
+        simScaleY = 1
+      } else {
+        simScaleX = 1
+        simScaleY = simAspect / viewAspect
+      }
 
       if (gridInitialized && nextW === simW && nextH === simH) return
 
@@ -413,8 +445,14 @@ export function WaterSurface({ targetRef, className = "" }: WaterSurfaceProps) {
 
       if (useWebGL && gl) {
         const dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.75)
-        const cw = Math.max(1, Math.floor(viewW * dpr))
-        const ch = Math.max(1, Math.floor(viewH * dpr))
+        let cw = Math.max(1, Math.floor(viewW * dpr))
+        let ch = Math.max(1, Math.floor(viewH * dpr))
+        const maxGlDim = 4096
+        if (cw > maxGlDim || ch > maxGlDim) {
+          const shrink = maxGlDim / Math.max(cw, ch)
+          cw = Math.max(1, Math.floor(cw * shrink))
+          ch = Math.max(1, Math.floor(ch * shrink))
+        }
         if (canvas.width !== cw || canvas.height !== ch) {
           canvas.width = cw
           canvas.height = ch
@@ -491,7 +529,7 @@ export function WaterSurface({ targetRef, className = "" }: WaterSurfaceProps) {
       const baseDamping = 0.988
       const w = simW
       const h = simH
-      const margin = 5
+      const margin = Math.min(5, Math.max(2, Math.floor(Math.min(w, h) * 0.08)))
 
       for (let y = 1; y < h - 1; y++) {
         const row = y * w
@@ -623,7 +661,8 @@ export function WaterSurface({ targetRef, className = "" }: WaterSurfaceProps) {
           texData,
         )
         gl.uniform2f(uTexelLoc, 1 / simW, 1 / simH)
-        gl.uniform2f(uResolutionLoc, canvas.width, canvas.height)
+        gl.uniform2f(uCssSizeLoc, viewW, viewH)
+        gl.uniform2f(uSimScaleLoc, simScaleX, simScaleY)
         gl.uniform1f(uTimeLoc, simTime)
         gl.drawArrays(gl.TRIANGLES, 0, 6)
       } else {
@@ -657,9 +696,11 @@ export function WaterSurface({ targetRef, className = "" }: WaterSurfaceProps) {
         nextDropIn -= dt
         if (nextDropIn <= 0) {
           nextDropIn = 1.8 + Math.random() * 2.1
-          const rx = 0.1 + Math.random() * 0.8
-          const ry = 0.12 + Math.random() * 0.76
-          disturb(rx * (simW - 1), ry * (simH - 1), 2.5, 0.24 + Math.random() * 0.14)
+          const rx = (0.1 + Math.random() * 0.8 - 0.5) * simScaleX + 0.5
+          const ry = (0.12 + Math.random() * 0.76 - 0.5) * simScaleY + 0.5
+          const gx = Math.max(3, Math.min(simW - 4, rx * (simW - 1)))
+          const gy = Math.max(3, Math.min(simH - 4, ry * (simH - 1)))
+          disturb(gx, gy, 2.5, 0.24 + Math.random() * 0.14)
         }
       }
 
@@ -688,9 +729,11 @@ export function WaterSurface({ targetRef, className = "" }: WaterSurfaceProps) {
       ) {
         return null
       }
+      const rawU = (clientX - rect.left) / Math.max(1, rect.width)
+      const rawV = (clientY - rect.top) / Math.max(1, rect.height)
       return {
-        u: (clientX - rect.left) / Math.max(1, rect.width),
-        v: (clientY - rect.top) / Math.max(1, rect.height),
+        u: (rawU - 0.5) * simScaleX + 0.5,
+        v: (rawV - 0.5) * simScaleY + 0.5,
       }
     }
 
@@ -715,9 +758,9 @@ export function WaterSurface({ targetRef, className = "" }: WaterSurfaceProps) {
       }
 
       const dtMs = Math.max(4, now - pointer.lastMoveMs)
-      const du = mapped.u - pointer.lastU
-      const dv = mapped.v - pointer.lastV
-      const speedNorm = Math.min(1.6, (Math.hypot(du, dv) / dtMs) * 32)
+      const duPx = ((mapped.u - pointer.lastU) / Math.max(0.001, simScaleX)) * viewW
+      const dvPx = ((mapped.v - pointer.lastV) / Math.max(0.001, simScaleY)) * viewH
+      const speedNorm = Math.min(1.6, (Math.hypot(duPx, dvPx) / 950 / dtMs) * 32)
 
       strokeWake(pointer.lastU, pointer.lastV, mapped.u, mapped.v, speedNorm)
 

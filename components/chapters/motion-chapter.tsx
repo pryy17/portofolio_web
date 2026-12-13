@@ -5,6 +5,7 @@ import { experience, t } from "@/content/portfolio"
 import { useLocale } from "@/components/chrome/locale-context"
 import { AsciiField } from "@/components/fx/ascii-field"
 import { gsap, isLite, prefersReducedMotion } from "@/lib/motion"
+import { sound } from "@/lib/sound"
 
 export function MotionChapter() {
   const { locale } = useLocale()
@@ -30,13 +31,56 @@ export function MotionChapter() {
         return Math.max(0, trackWidth - visibleWidth)
       }
 
+      const TEETH_PER_CARD = 8
+      const TOTAL_TEETH = experience.length * TEETH_PER_CARD
+      const MIN_CLICK_GAP_MS = 26
+      let lastTooth: number | null = null
+      let lastProgress: number | null = null
+      let lastTime = 0
+      let lastClickTime = 0
+
       const tl = gsap.timeline({
+        onUpdate: () => {
+          const p = tl.progress()
+          const now = performance.now()
+          const tooth = Math.floor(p * TOTAL_TEETH)
+
+          if (lastTooth === null || lastProgress === null) {
+            lastTooth = tooth
+            lastProgress = p
+            lastTime = now
+            return
+          }
+
+          if (tooth !== lastTooth) {
+            const deltaP = p - lastProgress
+            const dtSec = Math.max(0.008, (now - lastTime) / 1000)
+            const velocity = Math.min(1, (Math.abs(deltaP) / dtSec) * 1.6)
+            const direction: 1 | -1 = deltaP >= 0 ? 1 : -1
+            const crossedDetent =
+              Math.floor(tooth / TEETH_PER_CARD) !== Math.floor(lastTooth / TEETH_PER_CARD)
+
+            if (now - lastClickTime >= MIN_CLICK_GAP_MS || crossedDetent) {
+              sound.gearClick({ velocity, direction, detent: crossedDetent })
+              lastClickTime = now
+            }
+            lastTooth = tooth
+          }
+
+          lastProgress = p
+          lastTime = now
+        },
         scrollTrigger: {
           trigger: section,
           start: "top top",
           end: "bottom bottom",
           scrub: 0.55,
           invalidateOnRefresh: true,
+          onRefresh: (self) => {
+            lastTooth = Math.floor(self.progress * TOTAL_TEETH)
+            lastProgress = self.progress
+            lastTime = performance.now()
+          },
           onUpdate: (self) => {
             const idx = Math.min(experience.length - 1, Math.floor(self.progress * experience.length))
             if (idx !== lastIdxRef.current) {
